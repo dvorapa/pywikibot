@@ -178,8 +178,9 @@ maximum_GET_length = 255
 # related to this are really because of the network this could be changed.
 enable_GET_without_SSL = False
 
-# Solve captchas in the webbrowser. Setting this to False will result in the
-# exception CaptchaError being thrown if a captcha is encountered.
+# Solve supported CAPTCHAs interactively. Setting this to False raises
+# CaptchaError if a CAPTCHA is encountered. hCaptcha cannot be completed
+# and raises CaptchaError even when this setting is True.
 solve_captcha = True
 
 # Some sites will require password authentication to access the HTML
@@ -356,7 +357,7 @@ def get_base_dir(test_directory: str | os.PathLike[str] | None = None,
             base_dir_cand = []
             home = os.path.expanduser('~')
             if OSWIN32:
-                win_version = int(platform.version().split('.')[0])
+                win_version = int(platform.version().split('.', 1)[0])
                 if win_version == 5:
                     sub_dir = ['Application Data']
                 elif win_version in (6, 10):
@@ -1111,7 +1112,7 @@ if userinterface_lang is None:
     if userinterface_lang is None or userinterface_lang == 'C':
         userinterface_lang = 'en'
     else:
-        userinterface_lang = userinterface_lang.split('_')[0]
+        userinterface_lang = userinterface_lang.split('_', 1)[0]
 
 # Fix up default site
 if family == 'wikipedia' and mylang == 'language':

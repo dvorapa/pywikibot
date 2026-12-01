@@ -677,7 +677,7 @@ class APISite(
 
         - :meth:`has_group` to verify the group membership
         - :meth:`has_right` to verify that the user has a given right
-        - :meth:`logged_in` to verify the user is loggend in to a site
+        - :meth:`logged_in` to verify the user is logged in to a site
 
         .. seealso:: :api:`Userinfo`
         .. version-changed:: 8.0
@@ -2104,9 +2104,9 @@ class APISite(
 
         :raises AbuseFilterDisallowedError: This action has been
             automatically identified as harmful, and therefore disallowed
-        :raises CaptchaError: :ref:`config.solve_captcha
-            <Account Settings>` is False and saving the
-            page requires solving a captcha
+        :raises CaptchaError: Saving requires a CAPTCHA and
+            :ref:`config.solve_captcha <Account Settings>` is False, or
+            requires hCaptcha, which Pywikibot cannot complete.
         :raises CascadeLockedPageError: The page is protected with
             protection cascade
         :raises EditConflictError: An edit conflict occurred
