@@ -411,7 +411,7 @@ def altlang(lang: str, /) -> tuple[str, ...]:
        Renamed from ``_altlang``.
     .. version-changed:: 11.7
        The *lang* parameter is now positional-only. The function now
-       returns a tuple of fallback anguages instead of a list and no
+       returns a tuple of fallback languages instead of a list and no
        longer includes *lang* itself.
 
     :param lang: The language code
@@ -449,7 +449,7 @@ def _get_translation(lang: str, twtitle: str) -> str | None:
 
     For internal use, don't use it directly.
     """
-    message_bundle = twtitle.split('-')[0]
+    message_bundle = twtitle.split('-', 1)[0]
     transdict = _get_bundle(lang, message_bundle)
     return transdict.get(twtitle)
 
@@ -841,7 +841,7 @@ def twget_keys(twtitle: str) -> list[str]:
     :raises OSError: The package i18n cannot be loaded
     """
     # obtain the directory containing all the json files for this package
-    package = twtitle.split('-')[0]
+    package = twtitle.split('-', 1)[0]
     mod = __import__(_messages_package_name, fromlist=['__file__'])
     pathname = Path(next(iter(mod.__path__))) / package
 

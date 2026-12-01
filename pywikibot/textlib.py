@@ -49,7 +49,7 @@ _regex_cache: dict[str, re.Pattern[str]] = {}
 #: two levels of templates are found, this regex will capture from the
 #: beginning of the first ``{{`` to the end of the last ``}}``, with
 #: wikitext between templates as part of the parameters of the first
-#: template in the wikitext. This ensures it fallsback to a safe mode
+#: template in the wikitext. This ensures it falls back to a safe mode
 #: for replaceExcept, as it ensures that any replacement will not occur
 #: within template text.
 #:
@@ -159,7 +159,7 @@ def to_ascii_digits(phrase: str,
         return phrase
 
     if langs is None:
-        langs = NON_ASCII_DIGITS.keys()
+        langs = NON_ASCII_DIGITS
     elif isinstance(langs, str):
         langs = [langs]
 
@@ -799,6 +799,10 @@ def expandmarker(text: str, marker: str = '', separator: str = '') -> str:
     It searches for the first occurrence of the marker and gets the
     combination of the separator and whitespace directly before it.
 
+    .. version-changed:: 12.0
+       Whitespace characters including spaces and Unicode spaces are
+       matched.
+
     :param text: The text which will be searched.
     :param marker: The marker to be searched.
     :param separator: The separator string allowed before the marker. If
@@ -812,6 +816,9 @@ def expandmarker(text: str, marker: str = '', separator: str = '') -> str:
     # by allowing to include them into marker.
     if separator:
         firstinmarker = text.find(marker)
+        if firstinmarker < 0:
+            return marker
+
         firstinseparator = firstinmarker
         lenseparator = len(separator)
         striploopcontinue = True
@@ -822,7 +829,7 @@ def expandmarker(text: str, marker: str = '', separator: str = '') -> str:
                                       - lenseparator:firstinseparator]):
                 firstinseparator -= lenseparator
                 striploopcontinue = True
-            elif text[firstinseparator - 1] < ' ':
+            elif text[firstinseparator - 1].isspace():
                 firstinseparator -= 1
                 striploopcontinue = True
         marker = text[firstinseparator:firstinmarker] + marker
@@ -1416,9 +1423,15 @@ def extract_sections(
     .. version-changed:: 10.4
        Added custom ``index()``, ``count()`` and ``in`` operator support
        for :attr:`Content.sections`.
+    .. version-changed:: 12.0
+       The *site* parameter falls back to the default site if omitted or
+       None.
 
     :return: The parsed namedtuple.
     """  # noqa: D300, D301
+    if site is None:
+        site = pywikibot.Site()
+
     headings = _extract_headings(text)
     sections = _extract_sections(text, headings)
     # Find header and footer contents

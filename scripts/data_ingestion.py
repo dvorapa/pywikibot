@@ -4,7 +4,7 @@
 #
 # Distributed under the terms of the MIT license.
 #
-"""A generic bot to do data ingestion (batch uploas) of photos or other files.
+"""A generic bot to do data ingestion (batch upload) of photos or other files.
 
 In addition it installs related metadata. The uploading is primarily from a url
 to a wiki-site.
@@ -184,7 +184,7 @@ class Photo(pywikibot.FilePage):
         params.update(self.metadata)
         params.update(extraparams or {})
         description = '{{%s\n' % template
-        for key in sorted(params.keys()):
+        for key in sorted(params):
             value = params[key]
             if not key.startswith('_'):
                 description += f'|{key}={self._safe_template_value(value)}\n'
