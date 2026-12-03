@@ -116,6 +116,28 @@ class TestSectionFunctions(TestCase):
         self.assertNotContains('Helpful tips',
                                'section header must contain a link')
 
+    def test_disabled_parts_in_section(self) -> None:
+        """Test that disabled parts like comments and nowiki are ignored."""
+        self.assertFalse(textlib.does_text_contain_section(
+            '<!-- == Hidden == -->', 'Hidden'))
+        self.assertFalse(textlib.does_text_contain_section(
+            '<nowiki>== Code Example ==</nowiki>', 'Code Example'))
+        self.assertFalse(textlib.does_text_contain_section(
+            '<pre>== Pre Example ==</pre>', 'Pre Example'))
+        self.assertTrue(textlib.does_text_contain_section(
+            '== Section <!-- comment --> ==', 'Section'))
+
+    def test_midline_and_inline_section(self) -> None:
+        """Test that mid-line text and inline text are not matched."""
+        self.assertFalse(textlib.does_text_contain_section(
+            'Some text on the same line == Section ==', 'Section'))
+        self.assertFalse(textlib.does_text_contain_section(
+            'Formula a=1 and b=Target=c in text', 'Target'))
+        self.assertFalse(textlib.does_text_contain_section(
+            '=== Foo = Bar ===', 'Foo'))
+        self.assertTrue(textlib.does_text_contain_section(
+            '=== Foo = Bar ===', 'Foo = Bar'))
+
 
 class TestFormatInterwiki(TestCase):
 
@@ -775,6 +797,41 @@ class TestGetDataHTML(TestCase):
 
         self.assertEqual(result, 'one <b>two</b>')
         self.assertEqual(parser.textdata, '')
+
+    def test_keeptags_inside_removetags(self) -> None:
+        """Test kept tags inside a removed block are suppressed (T446941)."""
+        res = textlib.removeHTMLParts(
+            'before<div><tt>hi</tt></div>after', removetags=['div'])
+        self.assertEqual(res, 'beforeafter')
+
+    def test_nested_removetags(self) -> None:
+        """Test nested and unclosed removed tags (T446941)."""
+        self.assertEqual(
+            textlib.removeHTMLParts(
+                'a<div><div>inner</div>outer</div>b', removetags=['div']),
+            'ab',
+        )
+        self.assertEqual(
+            textlib.removeHTMLParts(
+                'a<div><span>inner</span>outer</div>b',
+                removetags=['div', 'span']),
+            'ab',
+        )
+        self.assertEqual(
+            textlib.removeHTMLParts(
+                'a<div><span>inner</div>outer',
+                removetags=['div', 'span']),
+            'aouter',
+        )
+
+    def test_kept_and_removed_nested_tag(self) -> None:
+        """Test a tag listed in both keeptags and removetags when nested."""
+        res = textlib.removeHTMLParts(
+            '<div><div>inner</div>outer</div>',
+            keeptags=['div'],
+            removetags=['div'],
+        )
+        self.assertEqual(res, '<div></div>')
 
 
 class TestDisabledParts(DefaultSiteTestCase):
