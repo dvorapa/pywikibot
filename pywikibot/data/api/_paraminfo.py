@@ -58,7 +58,8 @@ class ParamInfo(Sized, Container):
 
         self._preloaded_modules = self.init_modules
         if preloaded_modules:
-            self._preloaded_modules |= set(preloaded_modules)
+            self._preloaded_modules = self._preloaded_modules.union(
+                preloaded_modules)
 
     def _add_submodules(self, name: str,
                         modules: set[str] | dict[str, str]) -> None:
@@ -154,7 +155,10 @@ class ParamInfo(Sized, Container):
                 failed_modules.clear()
                 yield list(batch)
 
-        modules -= set(self._paraminfo)
+        if isinstance(modules, set):
+            modules.difference_update(self._paraminfo)
+        else:
+            modules = modules.difference(self._paraminfo)
         if not modules:
             return
 
@@ -195,17 +199,19 @@ class ParamInfo(Sized, Container):
                 # Okay it's possible to recover
                 normalized_result = next(iter(normalized_result.values()))
                 pywikibot.warning(
-                    f'The module "{normalized_result["name"]}" '
-                    f'("{normalized_result["path"]}") was returned as path '
-                    f'even though "{missing_modules[0]}" was requested'
+                    'The module "%s" ("%s") was returned as path '
+                    'even though "%s" was requested',
+                    normalized_result['name'], normalized_result['path'],
+                    missing_modules[0]
                 )
                 normalized_result['path'] = missing_modules[0]
                 normalized_result['name'] = missing_modules[0].rsplit('+')[0]
                 normalized_result = {missing_modules[0]: normalized_result}
             elif len(module_batch) > 1 and missing_modules:
                 # Rerequest the missing ones separately
-                pywikibot.log(f'Inconsistency in batch "{missing_modules}";'
-                              ' rerequest separately')
+                pywikibot.log(
+                    'Inconsistency in batch "%s"; rerequest separately',
+                    missing_modules)
                 failed_modules.extend(missing_modules)
 
             # Remove all modules which weren't requested, we can't be sure that
@@ -298,9 +304,9 @@ class ParamInfo(Sized, Container):
             elif result_data[path] is not False:
                 # Only warn first time
                 result_data[path] = False
-                pywikibot.warning(f'Path "{path}" is ambiguous.')
+                pywikibot.warning('Path "%s" is ambiguous.', path)
             else:
-                pywikibot.log(f'Found another path "{path}"')
+                pywikibot.log('Found another path "%s"', path)
 
         return result_data
 
@@ -355,7 +361,7 @@ class ParamInfo(Sized, Container):
         try:
             params = module['parameters']
         except KeyError:
-            pywikibot.warning(f"module '{module}' has no parameters")
+            pywikibot.warning("module '%s' has no parameters", module)
             return None
 
         param_data = [param for param in params if param['name'] == param_name]
