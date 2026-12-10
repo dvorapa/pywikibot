@@ -687,8 +687,9 @@ class WikibasePage(BasePage, WikibaseEntity):
         if not isinstance(site, pywikibot.site.DataSite):
             raise TypeError('site must be a pywikibot.site.DataSite object')
         if title and ('ns' not in kwargs and 'entity_type' not in kwargs):
-            pywikibot.debug(f'{type(self).__name__}.__init__: {site} title '
-                            f'{title!r} specified without ns or entity_type')
+            pywikibot.debug(
+                '%s.__init__: %s title %r specified without ns or entity_type',
+                type(self).__name__, site, title)
 
         self._namespace = None
 
@@ -1968,7 +1969,7 @@ class Claim(Property):
 
         # Before #84516 Wikibase did not implement snaks-order.
         # https://gerrit.wikimedia.org/r/c/84516/
-        prop_list = data.get('snaks-order', data['snaks'].keys())
+        prop_list = data.get('snaks-order', data['snaks'])
 
         for prop in prop_list:
             for claimsnak in data['snaks'][prop]:
@@ -2360,8 +2361,7 @@ class Claim(Property):
                            'geo-shape', 'tabular-data'):
             value = target.toWikibase()
         else:  # WbUnknown
-            pywikibot.warning(
-                f'{self.type} datatype is not supported yet.')
+            pywikibot.warning('%s datatype is not supported yet.', self.type)
             value = target.toWikibase()
         return value
 
