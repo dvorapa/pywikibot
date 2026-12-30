@@ -1806,7 +1806,10 @@ class TestFactoryGenerator(DefaultSiteTestCase):
                 gf.handle_arg('-linter:show')
             self.assertEqual(cm.exception.code, 0)
         else:
-            with self.assertRaises(UnknownExtensionError):
+            with self.assertRaisesRegex(
+                UnknownExtensionError,
+                r'-linter needs a site with Linter extension\.',
+            ):
                 gf.handle_arg('-linter:show')
 
     def test_querypage_generator_with_valid_page(self) -> None:
@@ -2153,7 +2156,7 @@ class EventStreamsPageGeneratorTestCase(RecentChangesTestCase):
 
         for key in ['type', 'namespace', 'title', 'comment',
                     'timestamp', 'user', 'bot']:
-            self.assertIn(key, rcinfo.keys())
+            self.assertIn(key, rcinfo)
 
 
 class TestUnconnectedPageGenerator(DefaultSiteTestCase):
