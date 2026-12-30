@@ -79,16 +79,14 @@ def is_archive_url(url: urllib.parse.ParseResult) -> bool:
 
     .. version-added:: 11.8
     """
-    netloc = (url.netloc or '').lower()
-    if netloc.startswith('www.'):
-        netloc = netloc[4:]
+    netloc = (url.netloc or '').lower().removeprefix('www.')
     for host in ARCHIVE_HOSTS:
         if netloc == host or netloc.endswith('.' + host):
             return True
     # Wayback Machine style paths on archive.org (optional path check)
     if netloc == 'archive.org' or netloc.endswith('.archive.org'):
         path = url.path or ''
-        if path.startswith('/web/') or '/web/' in path:
+        if '/web/' in path:
             return True
     return False
 

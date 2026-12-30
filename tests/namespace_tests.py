@@ -53,7 +53,7 @@ class TestNamespaceObject(TestCase):
             self.assertTrue(value)
             for name in value:
                 self.assertIsInstance(name, str)
-            self.assertEqual(ns[ns[key]], ns[key])
+            self.assertEqual(ns[value], value)
 
     def testNamespaceConstructor(self) -> None:
         """Test Namespace constructor."""
@@ -325,8 +325,8 @@ class TestNamespacesDictGetItem(TestCase):
     def test_invalid_id(self) -> None:
         """Test lookup by invalid id."""
         namespaces = builtin_NamespacesDict()
-        lower = min(namespaces.keys()) - 1
-        higher = max(namespaces.keys()) + 1
+        lower = min(namespaces) - 1
+        higher = max(namespaces) + 1
         with self.assertRaisesRegex(KeyError, self.VALIDNUMBER_RE):
             namespaces[lower]
         with self.assertRaisesRegex(KeyError, self.VALIDNUMBER_RE):
